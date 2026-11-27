@@ -1,0 +1,121 @@
+exp 10
+clc;
+clear;
+close all;
+img = imread('i.png');
+if size(img, 3) == 3
+    img = rgb2gray(img);
+end
+blurred = imgaussfilt(img, 1.4);
+edges =  edge(blurred, 'Canny', [50/255 150/255]);
+figure;
+subplot(1,2,1);
+imshow(img);
+title('Og Image');
+subplot(1,2,2);
+imshow(edges);
+title('Canny Edge Detection');
+sgtitle('Canny Edge Detection using Gaussian Filtering');
+===================================================================
+exp 1
+clc;
+clear;
+close all;
+img = imread('i.png');
+figure;
+imshow(img);
+title('Input Image');
+===================================================================
+exp 3
+clc;
+clear;
+close all;
+i1 = imread('i1.png');
+i2 = imread('i2.png');
+i1 = im2gray(i1);
+i2 = im2gray(i2);
+i2 = imresize(i2, size(i1));
+A = double(i1(:));
+B = double(i2(:));
+r = R(1,2);
+figure;
+subplot(1,2,1);
+imshow(i1);
+title('Image 1');
+subplott(1,2,2);
+imshow(i2);
+title('Image 2');
+fprintf('Correlation coefficient = %.4f\n',r);
+if r>0.8
+  fprintf('Images are highl related.\n');
+elseif r>0.5
+   fprintf('Images are moderately related\n');
+else
+  fprintf('Images have low relationship\n');
+end
+========================================================
+exp 4
+clc;
+clear;
+close all;
+img = imread('i1.png');
+translated = imtranslate(img, [50 30]);
+rotated = imrotate(img, 45);
+scaled = imresize(img, 0.5);
+reflected = flip(img, 2);
+figure;
+subplot(2,3,1);
+imshow(img);
+title('Og Image');
+subplot(2,3,2);
+imshow(translated);
+title('Translation');
+subplot(2,3,3);
+imshow(rotated);
+title('Rotation');
+subplot(2,3,4);
+imshow(scaled);
+title('Scaling');
+subplot(2,3,5);
+imshow(reflected);
+title('Reflection');
+==================================================
+exp 6
+clc;
+clear;
+close all;
+if size(img, 3) == 3
+    img = rgb2gray(img);
+else
+    gray =  img;
+end
+equalized = histeq(gray);
+subplot(2,2,1);
+imshow(gray);
+title('OG Image');
+subplot(2,2,2);
+imhist(gray);
+title('OG Histogram');
+subplot(2,2,3);
+imshow(equalized);
+title('Histogram Equalised Image');
+subplot(2,2,4);
+imhist(equalized);
+title('Equalized Histogram');
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
