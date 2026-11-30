@@ -20,7 +20,7 @@ for row in result:
   print("Row", row, ":", result [row])
 ==============================================================
 exp 5 word count
-text = "Big datta is big and data is useful"
+text = "Big data is big and data is useful"
 #Map phase
 words = text.lower().split()
 mapped = []
