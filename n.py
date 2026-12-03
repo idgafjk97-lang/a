@@ -1,3 +1,24 @@
+exp 2
+from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
+text = [
+    "It was the best of times",
+    "it was the worst of times",
+    "it was the age of wisdom",
+    "it was the age of foolishness"]
+# Count Vectorization
+cv = CountVectorizer()
+X = cv.fit_transform(text)
+print("Vocabulary:", sorted(cv.vocabulary_))
+print("Document Vectors:\n", X.toarray())
+# New document
+new = ["the the the times"]
+print("New Vector:\n", cv.transform(new).toarray())
+# TF-IDF Vectorization
+tfidf = TfidfVectorizer()
+T = tfidf.fit_transform(text)
+print("TF-IDF Vocabulary:", sorted(tfidf.vocabulary_))
+print("IDF Values:", tfidf.idf_)
+print("TF-IDF Vector:\n", T[0].toarray())
 
 
 
