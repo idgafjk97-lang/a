@@ -125,6 +125,3 @@ lstm.train(X, y)
 predictions = lstm.predict(X[:5])
 print("Predictions:", predictions.flatten())
 
-
-
-RE-REPLICATION: if a DN fails and some blocks no longer have the required number of replicas, Hadoop automatically creates new replicas on healthy DN
