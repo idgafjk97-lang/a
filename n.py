@@ -19,147 +19,112 @@ T = tfidf.fit_transform(text)
 print("TF-IDF Vocabulary:", sorted(tfidf.vocabulary_))
 print("IDF Values:", tfidf.idf_)
 print("TF-IDF Vector:\n", T[0].toarray())
+====================================================================================
+#EXP 3 SENTIMENT ANALYSIS
+import nltk, re, string, pandas as pd
+import kagglehub
+from nltk.corpus import stopwords
+from collections import Counter
+nltk.download('stopwords')
+# Load dataset directly from Kaggle
+path = kagglehub.dataset_download(
+    "lakshmi25npathi/imdb-dataset-of-50k-movie-reviews")
+df = pd.read_csv(path + "/IMDB Dataset.csv")
+print("Dataset shape:", df.shape)
+stop = set(stopwords.words('english'))
+def clean_doc(doc):
+    words = re.sub(r'[%s]' % re.escape(string.punctuation), '', doc).split()
+    return [w.lower() for w in words
+            if w.isalpha() and w.lower() not in stop and len(w) > 1]
+vocab = Counter()
+for review in df['review']:
+    vocab.update(clean_doc(review))
+print("Vocabulary size:", len(vocab))
+print("Top 50 words:", vocab.most_common(50))
+tokens = [w for w, c in vocab.items() if c >= 5]
+print("Filtered vocabulary size:", len(tokens))
+=====================================================================================
+#exp 5
+!pip -q install transformers
+import torch
+from transformers import BertTokenizer, BertModel
+# Load BERT
+tokenizer = BertTokenizer.from_pretrained('bert-base-uncased')
+model = BertModel.from_pretrained('bert-base-uncased')
+model.eval()
+# Tokenize text
+text = "BERT is a powerful model for natural language processing."
+inputs = tokenizer(text, return_tensors='pt')
+print("Tokens:", tokenizer.convert_ids_to_tokens(inputs['input_ids'][0]))
+# Forward pass and extract embeddings
+with torch.no_grad():
+    outputs = model(**inputs)
+hidden = outputs.last_hidden_state
+print("Output Shape:", hidden.shape)
+# CLS embedding
+cls = hidden[0, 0]
+print("CLS Embedding:", cls)
+print("Embedding Dimension:", cls.shape[0])
+===============================================================================
+#EXP 9
+import numpy as np
+A = np.array([[4, 0, 2],
+              [2, 0, 0]])
+# Apply SVD
+U, S, Vt = np.linalg.svd(A, full_matrices=False)
+print("U matrix:")
+print(U)
+print("Singular values:")
+print(S)
+print("Vt matrix:")
+print(Vt)
+# Reconstruct matrix
+Sigma = np.diag(S)
+reconstructed = U @ Sigma @ Vt
+print("Reconstructed Matrix:")
+print(reconstructed)
+=======================================================================
+#exp 10 LSTM
+import numpy as np
+import tensorflow as tf
+from sklearn.preprocessing import MinMaxScaler
+from sklearn.model_selection import train_test_split
+class LSTMModel:
+    def __init__(self, look_back=10):
+        self.look_back = look_back
+        self.scaler = MinMaxScaler()
+    def prepare_data(self, data):
+        data = self.scaler.fit_transform(data.reshape(-1, 1))
+        X, y = [], []
+        for i in range(len(data) - self.look_back):
+            X.append(data[i:i+self.look_back])
+            y.append(data[i+self.look_back])
+        return np.array(X), np.array(y)
+    def build_model(self, shape):
+        self.model = tf.keras.Sequential([
+            tf.keras.layers.LSTM(50, return_sequences=True, input_shape=shape),
+            tf.keras.layers.Dropout(0.2),
+            tf.keras.layers.LSTM(25),
+            tf.keras.layers.Dense(1)])
+        self.model.compile(optimizer='adam', loss='mse')
+    def train(self, X, y, epochs=50):
+        X_train, X_val, y_train, y_val = train_test_split(
+            X, y, test_size=0.2)
+        return self.model.fit(X_train, y_train,
+                              validation_data=(X_val, y_val),
+                              epochs=epochs, verbose=1)
+    def predict(self, X):
+        return self.scaler.inverse_transform(self.model.predict(X))
+# Main Execution
+np.random.seed(42)
+data = np.sin(np.linspace(0, 100, 1010)) + np.random.normal(0, 0.1, 1010)
+lstm = LSTMModel()
+X, y = lstm.prepare_data(data)
+lstm.build_model((X.shape[1], X.shape[2]))
+lstm.train(X, y)
+predictions = lstm.predict(X[:5])
+print("Predictions:", predictions.flatten())
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-LAB 10
-Theory
-1. Apriori Algorithm
-The Apriori Algorithm is a data mining algorithm used to identify frequent itemsets and association rule mining in transactional datasets. It is commonly used in market basket analysis to discover items that frequently occur together.
-Purpose:
-•	Association rule mining
-•	Identify frequently purchased items.
-•	Discover relationships between items.
-•	Analyze customer purchasing patterns.
-•	Support product recommendations.
-Association rule mining is a rule-based data mining and machine learning technique used to uncover "if-then" relationships (X → Y) among items in large datasets
-2. Support
-Measures how frequently the itemset appears in the entire dataset.
- 
-3. Confidence
-Measures the likelihood that item Y is purchased when item X is purchased.
- 
-4. Lift
-Measure the strength of association b/w 2 items 
-[Measures how much more often X and Y occur together than expected if they were statistically independent.]
- 
-5. Minimum Support
-Minimum support is the threshold used to determine whether an itemset is frequent. An itemset is considered frequent if its support count is greater than or equal to the minimum support.
-6. Apriori Principle
-The Apriori principle states that if an itemset is frequent, all of its subsets must also be frequent. If an itemset is infrequent, its larger itemsets can be eliminated from consideration.
-Algorithm
-1.	Initialize the transaction dataset.
-2.	Set the minimum support threshold.
-3.	Find all unique items in the dataset.
-4.	Generate combinations of items of different sizes.
-5.	Count the number of transactions containing each itemset.
-6.	Compare the support count with the minimum support threshold.
-7.	If the support count is greater than or equal to the threshold, display the itemset as frequent.
-8.	Repeat for larger itemsets until all combinations are checked.
-Working
-Given transactions containing Milk, Bread and Butter, the algorithm generates 1-itemsets, 2-itemsets and 3-itemsets.
-For minimum support = 2, itemsets appearing in at least two transactions are considered frequent.
-Conclusion
-The Apriori algorithm was successfully implemented in Python to identify frequent itemsets from a transactional dataset. Item combinations satisfying the minimum support threshold were identified, demonstrating the use of Apriori in market basket analysis and frequent pattern mining.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-LAB 11
-AIM:
-To demonstrate the working of the PageRank Algorithm
-THEORY:
-PageRank is a link-analysis algorithm that ranks web pages by measuring their relative importance based on incoming links. A page carries more weight if other high-ranking pages link to it, and it splits its own rank across its outgoing links
-It uses a directed graph where nodes represent pages and edges represent hyperlinks.
-FORMULA:
- 
-Algorithm
-1.	Create a directed graph representing web pages and their links.
-2.	Initialize PageRank of every page to \(1/N\).
-3.	Set damping factor \(d=0.85\).
-4.	Calculate new PageRank scores using incoming links.
-5.	Repeat the calculation for a fixed number of iterations.
-6.	Display the final PageRank scores.
-Working
-•	Pages A, B, and C are represented as nodes.
-•	A links to B and C.
-•	B links to C.
-•	C links to A.
-•	Initially, all pages have equal rank.
-•	The PageRank scores are updated for 10 iterations using the damping factor.
-APPLICATION: search engine ranking, academic citation analysis, text summarisation, friend/connection recommendation, spam detection, product recommendation, fyp customisation, urban planning etc
-
-VIVA
-BIG data refers to extremely large, complex and rapidly growing datasets that cannot be process, stored, managed and analysed efficiently using traditional data processing techniques or tools.
-Improves decision maing, prediction and forecasting, real time analysis, innovation and operational efficiency.
-Amazon.
-Types: unstructures, semi, structures and quasi [irregular patterns and info that can be identified and processed.]
-Vs: volume [size], variety [diff structures], velocity [speed of d generated], veracity [quality], value [insights obtained], variability [changes in data, patterns, meaning, frequency etc]
-Ex: healthcare, ecommerce, social media, transportation, education, govt and smart cities.
-HADOOP:
-An opensource framework used for distributed storage and processing of huge datasets across clusters of computers.
-Works by dividing data and computations across multiple machines. Allows scaling, fault tolerance and parallel processing
-MAIN COMPONENTS:
-1.	HADOOP DISTRIBUTED FILE SYSTEM [HDFS]: it is responsible for distributed storage of large datasets.
-2.	YET ANOTHER RESOURCE NEGOTIATOR [YARN]: it manages cluster resources and job scheduling.
-3.	MAPREDUCE: it is a distributed programming model used to process large datasets in parallel
-HDFS → Store
-YARN → Manage
-MapReduce → Process
-NAME NODE: master node that manages the metadata of the files [file name, permissions, locations which datanode contains which block etc]
-DATANODE: slave nodes that store the actual data [ store data blocks, reading and writing data, sending periodic heartbeats, block creation, deletion and replication as instructed]
-
-HDFS CLIENT: user that interacts with hdfs.
-WORKING OF HDFS
-HDFS mainly involves 2 operations [WRITE ONCE, READ MANY]
-WRITING A FILE TO HDFS
-1.	CLIENT REQUEST: Client sends a request to the NameNode to create a file.
-2.	NameNode: it determines which DataNode should store the file’s blocks.
-3.	DataNode: a large file is divided into smaller blocks [typically 128MB]
- 
-4.	Block distribution: The blocks are stored on different DataNodes.
- 
-5.	Replication: HDFS creates multiple copies of each block according to the configured replication factor.
- 
-This protects the data if a DataNode fails.
-READING A FILE FROM HDFS
-1.	The client requests the file from the NameNode
-2.	The NameNode provides the locations of the required blocks
-3.	The client directly contacts the DataNode
-4.	DataNode send the blocks to the client
-5.	The client combines the blocks to reconstruct the original file
-FAULT TOLERANCE:
-By data replications, stores multiple copies of the same block across different datanodes.
-1.	HEARTBEATS: DataNode periodically send heartbeat messages to NameNode.
- 
-If the NameNode stops receiving heartbeats from a DataNode, it considers that DataNode potentially failed.
 RE-REPLICATION: if a DN fails and some blocks no longer have the required number of replicas, Hadoop automatically creates new replicas on healthy DN
